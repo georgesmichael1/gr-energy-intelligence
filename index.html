@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greece BESS Market Dashboard</title>
+<style>
+:root{--navy:#0f2a47;--red:#c8102e;--bg:#eef1f5;--card:#fff;--tx:#1d2733;--mut:#6b7785;--g:#1e9e63;--b:#2f6fd1;--a:#e0a100;--line:#dde3ea}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 Segoe UI,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+nav{width:210px;background:var(--navy);color:#fff;padding:14px 10px;position:sticky;top:0;height:100vh;flex:none}
+nav h1{font-size:15px;margin:4px 8px 14px;line-height:1.25}nav h1 small{display:block;font-weight:400;color:#9fb3c8;margin-top:3px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#dbe6f1;padding:10px 12px;border-radius:7px;font-size:14px;cursor:pointer;margin-bottom:3px}
+nav button.on,nav button:hover{background:#1d4670;color:#fff}
+nav .st{position:absolute;bottom:12px;left:12px;right:12px;font-size:11px;color:#9fb3c8}
+main{flex:1;padding:16px 20px;min-width:0}
+.page{display:none}.page.on{display:block}
+h2{margin:0 0 12px;font-size:19px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:10px;padding:10px 14px;border-left:4px solid var(--b)}
+.kpi b{display:block;font-size:22px}.kpi span{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border-radius:10px;padding:12px 14px;min-width:0}
+.card.w{grid-column:1/-1}.card h3{margin:0 0 4px;font-size:14px}.card p.q{margin:0 0 8px;color:var(--mut);font-size:12px}
+.ch{position:relative;height:290px}.ch.t{height:340px}
+select,input[type=date],input[type=range]{font:inherit}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:8px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+.tag{display:inline-block;min-width:20px;text-align:center;border-radius:4px;font-size:11px;font-weight:700;color:#fff;padding:1px 5px}
+.tag.F{background:var(--g)}.tag.E{background:var(--a)}.tag.A{background:#7b5ad6}.tag.C{background:var(--b)}.tag.P{background:#9aa5b1}
+a{color:#1a4f8b}.note{background:#fff7e0;border-left:4px solid var(--a);padding:8px 12px;border-radius:6px;margin-bottom:12px;font-size:13px}
+.warn{background:#fdeaec;border-left-color:var(--red)}
+@media(max-width:900px){body{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap}nav h1{width:100%}nav button{width:auto}nav .st{display:none}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<nav>
+<h1>Greece BESS<small>Elsewedy Energy Bank I, 50 MW / 100 MWh</small></h1>
+<button data-p="p1" class="on">📊 Market health</button>
+<button data-p="p2">💶 Backcast 1 MW / 2 h</button>
+<button data-p="p3">☀️ Solar and negative prices</button>
+<button data-p="p4">🔋 Battery fleet</button>
+<button data-p="p5">📈 Saturation and policy</button>
+<button data-p="p6">🧾 CfD reference</button>
+<button data-p="p7">📚 Sources and data</button>
+<div class="st" id="stat">loading...</div>
+</nav>
+<main>
+<section class="page on" id="p1">
+<h2>Is the Greek battery market still paying?</h2>
+<div class="kpis" id="k1"></div>
+<div class="grid">
+<div class="card w"><h3>Daily spread by battery duration (EUR/MWh)</h3><p class="q">Top N hours minus bottom N hours of the day-ahead price, 7-day average. Higher means more room for arbitrage.</p><div class="ch t"><canvas id="c_spread"></canvas></div></div>
+<div class="card"><h3>Average price by month (EUR/MWh)</h3><p class="q">Price level and the evening vs midday gap.</p><div class="ch"><canvas id="c_month"></canvas></div></div>
+<div class="card"><h3>Day curve</h3><div class="ctl">Day <input type="date" id="d1"><span id="d1i"></span></div><div class="ch"><canvas id="c_day"></canvas></div></div>
+</div></section>
+
+<section class="page" id="p2">
+<h2>What would 1 MW / 2 h have earned?</h2>
+<div class="note"><span class="tag A">A</span> Illustrative arbitrage on actual day-ahead prices, one full cycle a day, perfect foresight. Real results will be lower. Not the plant's revenue.</div>
+<div class="card" style="margin-bottom:12px"><div class="ctl">
+Start <input type="date" id="bstart" value="2026-09-01"> End <span id="bend"></span>
+<label>Round-trip efficiency <input type="range" id="brte" min="75" max="95" value="85"> <b id="brtev">85%</b></label>
+<label>Optimizer / trading fee <input type="range" id="bfee" min="0" max="10" value="0"> <b id="bfeev">0%</b></label>
+<label><input type="checkbox" id="bmid"> No discharge 11:00-15:00 (HEDNO-type limit)</label>
+</div></div>
+<div class="kpis" id="k2"></div>
+<div class="grid">
+<div class="card w"><h3>Cumulative gross revenue, EUR per MW</h3><p class="q">Compare the annualised run rate with the CfD reference revenue and the regulator-side study.</p><div class="ch t"><canvas id="c_cum"></canvas></div></div>
+<div class="card"><h3>Monthly revenue, EUR per MW</h3><div class="ch"><canvas id="c_bm"></canvas></div></div>
+<div class="card"><h3>Annualised run rate by month, EUR per MW per year</h3><div class="ch"><canvas id="c_ann"></canvas></div></div>
+</div></section>
+
+<section class="page" id="p3">
+<h2>Solar, midday prices and negative hours</h2>
+<div class="kpis" id="k3"></div>
+<div class="grid">
+<div class="card"><h3>Hour-of-day price by month (EUR/MWh)</h3><div class="ctl">Month <select id="m3"></select></div><div class="ch"><canvas id="c_prof"></canvas></div></div>
+<div class="card"><h3>Solar capture rate (7-day average, %)</h3><p class="q">Solar-weighted price divided by the daily average price. Lower means more cannibalisation.</p><div class="ch"><canvas id="c_cap"></canvas></div></div>
+<div class="card"><h3>Negative-price hours per month</h3><div class="ch"><canvas id="c_neg"></canvas></div></div>
+<div class="card"><h3>Midday vs evening price (7-day average)</h3><p class="q">11:00-15:00 against 18:00-22:00.</p><div class="ch"><canvas id="c_me"></canvas></div></div>
+</div></section>
+
+<section class="page" id="p4">
+<h2>What the Greek battery fleet actually does</h2>
+<div class="note">Whole-country battery output from the public generation feed, matched to day-ahead prices. Available since mid June 2026. It shows what batteries realise in aggregate, not Energy Bank I.</div>
+<div class="kpis" id="k4"></div>
+<div class="grid">
+<div class="card w"><h3>Realised spread vs available 2-hour spread (EUR/MWh, 7-day average)</h3><p class="q">The gap is the optimisation shortfall. A plant that closes more of it beats its group.</p><div class="ch t"><canvas id="c_real"></canvas></div></div>
+<div class="card"><h3>Fleet charge and discharge (MWh per day)</h3><div class="ch"><canvas id="c_fleet"></canvas></div></div>
+<div class="card"><h3>Fleet size proxy: peak discharge MW per month</h3><p class="q">Highest hourly battery output in the month. A floor for installed MW.</p><div class="ch"><canvas id="c_peak"></canvas></div></div>
+<div class="card w"><h3>Fleet day profile</h3><div class="ctl">Day <input type="date" id="d4"></div><div class="ch"><canvas id="c_fd"></canvas></div></div>
+</div></section>
+
+<section class="page" id="p5">
+<h2>Saturation and policy: for how long?</h2>
+<div class="grid">
+<div class="card"><h3>Pipeline and market facts</h3><table id="t_sat"></table></div>
+<div class="card"><h3>Dated change log</h3><table id="t_pol"></table></div>
+<div class="card w"><h3>Spread trend as capacity grows (monthly average, EUR/MWh)</h3><p class="q">Watch the 2h spread against fleet peak MW (right axis).</p><div class="ch t"><canvas id="c_sat"></canvas></div></div>
+</div></section>
+
+<section class="page" id="p6">
+<h2>CfD reference: the number to beat</h2>
+<div class="note warn">Settlement amounts need the DAPEEP notice and group estimate. They are not loaded here. This page shows only the rules and public benchmarks.</div>
+<div class="kpis" id="k6"></div>
+<div class="grid">
+<div class="card w"><h3>Backcast run rate against the reference lines (EUR per MW per year)</h3><p class="q">Uses the Backcast page settings. Backcast is arbitrage only, before balancing revenue, costs and the CfD true-up.</p><div class="ch t"><canvas id="c_ref"></canvas></div></div>
+<div class="card w"><h3>How the settlement works</h3><table id="t_cfd"></table></div>
+</div></section>
+
+<section class="page" id="p7">
+<h2>Sources and data status</h2>
+<div class="card" style="margin-bottom:12px"><h3>Labels</h3>
+<span class="tag F">F</span> fact with a source &nbsp; <span class="tag E">E</span> regulator or third-party estimate &nbsp; <span class="tag C">C</span> calculated here &nbsp; <span class="tag A">A</span> our assumption &nbsp; <span class="tag P">P</span> placeholder</div>
+<div class="card" style="margin-bottom:12px"><h3>Data status</h3><table id="t_st"></table></div>
+<div class="card"><h3>Source list</h3><table id="t_src"></table></div>
+</section>
+</main>
+<script src="vendor/chart.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const COL={navy:'#0f2a47',red:'#c8102e',g:'#1e9e63',b:'#2f6fd1',a:'#e0a100',pur:'#7b5ad6',gry:'#9aa5b1'};
+async function csv(n){const t=await (await fetch('data/'+n+'?v='+Date.now())).text();const L=t.trim().split(/\r?\n/);const H=L[0].split(',');return L.slice(1).map(l=>{const c=l.split(',');const o={};H.forEach((h,i)=>o[h]=c[i]);return o})}
+const num=x=>(x===''||x===undefined||x===null)?null:Number(x);
+const avg=a=>{a=a.filter(v=>v!=null&&!isNaN(v));return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
+const fm=(v,d=0)=>v==null?'n/a':Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+function roll(a,n){return a.map((_,i)=>avg(a.slice(Math.max(0,i-n+1),i+1)))}
+const charts={};
+function mk(id,cfg){if(charts[id])charts[id].destroy();cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}}},cfg.options||{});
+ charts[id]=new Chart($(id),cfg)}
+function kpi(id,items){$(id).innerHTML=items.map(i=>`<div class="kpi" style="border-color:${i[3]||COL.b}"><b>${i[0]}</b><span>${i[1]}</span>${i[2]?`<br><span>${i[2]}</span>`:''}</div>`).join('')}
+let D={},CTX,ST;
+function days(){return D.daily.filter(r=>r.full_day==='1')}
+async function init(){
+ const [daily,pl,pw,prof,ctx,st]=await Promise.all([csv('gr_daily_metrics.csv'),csv('gr_prices_local.csv'),csv('gr_power_local.csv'),csv('gr_hourly_profile.csv'),fetch('gr_context.json').then(r=>r.json()),fetch('data/gr_status.json?v='+Date.now()).then(r=>r.json())]);
+ D.daily=daily;D.pl=pl;D.pw=pw;D.prof=prof;CTX=ctx;ST=st;
+ // hourly price by day
+ D.hp={};const acc={};
+ pl.forEach(r=>{const h=+r.hhmm.slice(0,2);const k=r.date+'|'+h;(acc[k]=acc[k]||[]).push(+r.price)});
+ Object.keys(acc).forEach(k=>{const[d,h]=k.split('|');(D.hp[d]=D.hp[d]||Array(24).fill(null))[+h]=avg(acc[k])});
+ D.pwd={};pw.forEach(r=>{(D.pwd[r.date]=D.pwd[r.date]||Array(24).fill(null))[+r.hour]=r});
+ $('stat').innerHTML='Prices to '+st.price_last_ts_local+'<br>Generation to '+st.power_last_ts_local+'<br>Built '+st.generated_utc.replace('T',' ').slice(0,16)+' UTC';
+ const last=days().slice(-1)[0].date;
+ ['d1','d4'].forEach(i=>{$(i).value=last;$(i).min=D.daily[0].date;$(i).max=D.pl[D.pl.length-1].date});
+ $('d1').onchange=p1day;$('d4').onchange=p4day;
+ const months=[...new Set(prof.map(r=>r.month))];$('m3').innerHTML=months.map(m=>`<option>${m}</option>`).join('');$('m3').value=months[months.length-1];$('m3').onchange=p3prof;
+ ['bstart','brte','bfee','bmid'].forEach(i=>$(i).oninput=()=>{$('brtev').textContent=$('brte').value+'%';$('bfeev').textContent=$('bfee').value+'%';p2();p6()});
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+ buildStatic();p1();p1day();p2();p3();p3prof();p4();p4day();p5();p6();
+ const h=location.hash.slice(1);if(h)show(h);
+}
+function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id===p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));location.hash=p;
+ Object.values(charts).forEach(c=>c.resize())}
+function p1(){
+ const d=days(),l=d[d.length-1],l30=d.slice(-30),l30p=d.slice(-60,-30);
+ const s30=avg(l30.map(r=>num(r.spread_2h))),s30p=avg(l30p.map(r=>num(r.spread_2h)));
+ const ym=l.date.slice(0,4);const neg=D.daily.filter(r=>r.date.startsWith(ym)).reduce((s,r)=>s+(+r.neg_hours||0),0);
+ const cap=avg(l30.map(r=>num(r.solar_capture_rate_pct)));
+ kpi('k1',[[fm(l.avg_price,1),'Avg day-ahead price, '+l.date+' (EUR/MWh)'],
+  [fm(l.spread_2h,0),'2h spread, '+l.date,'EUR/MWh',COL.g],
+  [fm(s30,0),'2h spread, 30-day avg','prior 30 days: '+fm(s30p,0),COL.g],
+  [fm(avg(l30.map(r=>num(r.spread_4h))),0),'4h spread, 30-day avg','EUR/MWh',COL.a],
+  [neg,'Negative-price hours in '+ym,'since 1 Jan',COL.red],
+  [fm(cap,0)+'%','Solar capture rate, 30-day avg','',COL.a]]);
+ const x=d.map(r=>r.date);
+ mk('c_spread',{type:'line',data:{labels:x,datasets:[1,2,4].map((k,i)=>({label:k+'h spread',data:roll(d.map(r=>num(r['spread_'+k+'h'])),7),borderColor:[COL.b,COL.g,COL.a][i],pointRadius:0,borderWidth:2}))},options:{scales:{x:{ticks:{maxTicksLimit:12}}}}});
+ const mm={};d.forEach(r=>{const m=r.date.slice(0,7);(mm[m]=mm[m]||[]).push(r)});const ms=Object.keys(mm);
+ mk('c_month',{type:'bar',data:{labels:ms,datasets:[{label:'Average',data:ms.map(m=>avg(mm[m].map(r=>num(r.avg_price)))),backgroundColor:COL.navy},{label:'Midday 11-15',data:ms.map(m=>avg(mm[m].map(r=>num(r.midday_avg_11_15)))),backgroundColor:COL.a},{label:'Evening 18-22',data:ms.map(m=>avg(mm[m].map(r=>num(r.evening_avg_18_22)))),backgroundColor:COL.red}]},options:{scales:{x:{ticks:{maxTicksLimit:16}}}}});
+}
+function p1day(){
+ const d=$('d1').value;const q=D.pl.filter(r=>r.date===d);const lab=q.map(r=>r.hhmm);
+ const hp=D.hp[d]||[];const m=D.daily.find(r=>r.date===d);
+ $('d1i').textContent=m?`avg ${fm(m.avg_price,1)} | 2h spread ${fm(m.spread_2h,0)} | neg hours ${m.neg_hours}`:'';
+ const pw=D.pwd[d]||[];
+ mk('c_day',{type:'line',data:{labels:lab,datasets:[{label:'Price EUR/MWh (15-min)',data:q.map(r=>+r.price),borderColor:COL.red,pointRadius:0,borderWidth:2,stepped:true,yAxisID:'y'},
+  {label:'Solar MW (hourly)',data:lab.map(t=>{const r=pw[+t.slice(0,2)];return r?num(r.solar_mw):null}),borderColor:COL.a,backgroundColor:'#e0a10033',fill:true,pointRadius:0,yAxisID:'y1'}]},
+  options:{scales:{y:{title:{display:true,text:'EUR/MWh'}},y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'MW'}},x:{ticks:{maxTicksLimit:12}}}}});
+}
+// ---- backcast
+function bt(){
+ const rte=+$('brte').value/100,fee=+$('bfee').value/100,nomid=$('bmid').checked,start=$('bstart').value;
+ const res=[];
+ days().forEach(r=>{if(r.date<start)return;const h=D.hp[r.date];if(!h||h.some(v=>v==null))return;
+  const idx=[...Array(24).keys()];const dis=idx.filter(i=>!(nomid&&i>=11&&i<=14)).sort((a,b)=>h[b]-h[a]).slice(0,2);
+  const ch=idx.filter(i=>!dis.includes(i)).sort((a,b)=>h[a]-h[b]).slice(0,2);
+  let rev=rte*(h[dis[0]]+h[dis[1]])-(h[ch[0]]+h[ch[1]]);if(rev<0)rev=0;rev*=1-fee;res.push({date:r.date,rev})});
+ return res}
+function p2(){
+ const r=bt();$('bend').textContent=days().slice(-1)[0].date;
+ let c=0;const cum=r.map(x=>c+=x.rev);const tot=c,n=r.length,ann=n?tot/n*365:0;
+ kpi('k2',[[fm(tot,0),'Gross revenue, EUR per MW',n+' days'],[fm(ann,0),'Annualised run rate, EUR/MW/yr','',COL.g],[fm(ann*50/1e6,2),'Same, EUR M per year for 50 MW','before costs, balancing and CfD true-up',COL.a],[fm(n?tot/n:0,0),'Average EUR per MW per day','',COL.navy]]);
+ mk('c_cum',{type:'line',data:{labels:r.map(x=>x.date),datasets:[{label:'Cumulative EUR/MW',data:cum,borderColor:COL.navy,backgroundColor:'#0f2a4720',fill:true,pointRadius:0,borderWidth:2}]},options:{scales:{x:{ticks:{maxTicksLimit:12}}}}});
+ const mm={};r.forEach(x=>{const m=x.date.slice(0,7);(mm[m]=mm[m]||{s:0,n:0});mm[m].s+=x.rev;mm[m].n++});const ms=Object.keys(mm);
+ mk('c_bm',{type:'bar',data:{labels:ms,datasets:[{label:'EUR/MW',data:ms.map(m=>mm[m].s),backgroundColor:COL.navy}]}});
+ mk('c_ann',{type:'bar',data:{labels:ms,datasets:[{label:'EUR/MW/yr',data:ms.map(m=>mm[m].s/mm[m].n*365),backgroundColor:COL.g},{label:'CfD reference 60,887',data:ms.map(_=>CTX.asset.ref_revenue_eur_mw_yr),type:'line',borderColor:COL.red,pointRadius:0,borderDash:[6,4]},{label:'DAPEEP 2h study 157,000',data:ms.map(_=>157000),type:'line',borderColor:COL.a,pointRadius:0,borderDash:[6,4]}]}});
+ D.ann=ann;
+}
+function p3(){
+ const d=days(),l30=d.slice(-30);
+ kpi('k3',[[fm(avg(l30.map(r=>num(r.solar_capture_rate_pct))),0)+'%','Solar capture rate, 30-day'],[fm(avg(l30.map(r=>num(r.midday_avg_11_15))),0),'Midday 11-15 avg, 30-day','EUR/MWh',COL.a],[fm(avg(l30.map(r=>num(r.evening_avg_18_22))),0),'Evening 18-22 avg, 30-day','EUR/MWh',COL.red],[l30.reduce((s,r)=>s+(+r.neg_hours||0),0),'Negative hours, last 30 days','',COL.navy]]);
+ const x=d.map(r=>r.date);
+ mk('c_cap',{type:'line',data:{labels:x,datasets:[{label:'Capture rate %',data:roll(d.map(r=>num(r.solar_capture_rate_pct)),7),borderColor:COL.a,pointRadius:0,borderWidth:2,spanGaps:true}]},options:{scales:{x:{ticks:{maxTicksLimit:10}}}}});
+ const mm={};d.forEach(r=>{const m=r.date.slice(0,7);(mm[m]=mm[m]||[]).push(r)});const ms=Object.keys(mm);
+ mk('c_neg',{type:'bar',data:{labels:ms,datasets:[{label:'Hours below zero',data:ms.map(m=>mm[m].reduce((s,r)=>s+(+r.neg_hours||0),0)),backgroundColor:COL.red},{label:'Hours at or below zero',data:ms.map(m=>mm[m].reduce((s,r)=>s+(+r.zero_or_below_hours||0),0)),backgroundColor:COL.gry}]}});
+ mk('c_me',{type:'line',data:{labels:x,datasets:[{label:'Midday 11-15',data:roll(d.map(r=>num(r.midday_avg_11_15)),7),borderColor:COL.a,pointRadius:0},{label:'Evening 18-22',data:roll(d.map(r=>num(r.evening_avg_18_22)),7),borderColor:COL.red,pointRadius:0}]},options:{scales:{x:{ticks:{maxTicksLimit:10}}}}});
+}
+function p3prof(){
+ const m=$('m3').value;const r=D.prof.filter(x=>x.month===m);
+ mk('c_prof',{type:'line',data:{labels:r.map(x=>x.hour+':00'),datasets:[{label:'Avg price EUR/MWh',data:r.map(x=>num(x.avg_price)),borderColor:COL.red,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'Avg solar MW',data:r.map(x=>num(x.avg_solar_mw)),borderColor:COL.a,backgroundColor:'#e0a10033',fill:true,pointRadius:0,yAxisID:'y1'}]},options:{scales:{y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+}
+function p4(){
+ const b=days().filter(r=>r.batt_realised_spread!==''&&r.batt_realised_spread!==undefined);
+ if(!b.length){kpi('k4',[['n/a','no battery data']]);return}
+ const l30=b.slice(-30);const rs=avg(l30.map(r=>num(r.batt_realised_spread))),av=avg(l30.map(r=>num(r.spread_2h)));
+ const peak=Math.max(...D.pw.map(r=>num(r.battery_discharge_mw)||0));
+ kpi('k4',[[fm(rs,0),'Realised fleet spread, 30-day','EUR/MWh',COL.g],[fm(av,0),'Available 2h spread, 30-day','EUR/MWh',COL.b],[fm(100*rs/av,0)+'%','Share of the 2h spread captured','fleet, perfect foresight = 100%',COL.a],[fm(peak,0),'Peak hourly battery output','MW, all-time in feed',COL.navy],[fm(avg(l30.map(r=>num(r.batt_discharge_mwh))),0),'Fleet discharge, MWh/day, 30-day','',COL.navy]]);
+ const x=b.map(r=>r.date);
+ mk('c_real',{type:'line',data:{labels:x,datasets:[{label:'Realised fleet spread',data:roll(b.map(r=>num(r.batt_realised_spread)),7),borderColor:COL.g,pointRadius:0,borderWidth:2},{label:'Available 2h spread',data:roll(b.map(r=>num(r.spread_2h)),7),borderColor:COL.b,pointRadius:0,borderWidth:2}]},options:{scales:{x:{ticks:{maxTicksLimit:12}}}}});
+ mk('c_fleet',{type:'bar',data:{labels:x,datasets:[{label:'Discharge',data:b.map(r=>num(r.batt_discharge_mwh)),backgroundColor:COL.g},{label:'Charge',data:b.map(r=>-num(r.batt_charge_mwh)),backgroundColor:COL.b}]},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:10}},y:{stacked:true}}}});
+ const pm={};D.pw.forEach(r=>{const m=r.date.slice(0,7);const v=num(r.battery_discharge_mw);if(v!=null)pm[m]=Math.max(pm[m]||0,v)});const ms=Object.keys(pm).sort();
+ mk('c_peak',{type:'bar',data:{labels:ms,datasets:[{label:'Peak MW',data:ms.map(m=>pm[m]),backgroundColor:COL.navy}]}});
+}
+function p4day(){
+ const d=$('d4').value;const pw=D.pwd[d]||[];const hp=D.hp[d]||[];
+ mk('c_fd',{type:'bar',data:{labels:[...Array(24).keys()].map(h=>h+':00'),datasets:[{label:'Discharge MW',data:pw.map(r=>r?num(r.battery_discharge_mw):null),backgroundColor:COL.g,yAxisID:'y'},{label:'Charge MW',data:pw.map(r=>r&&num(r.battery_charge_mw)!=null?-num(r.battery_charge_mw):null),backgroundColor:COL.b,yAxisID:'y'},{label:'Price EUR/MWh',data:hp,type:'line',borderColor:COL.red,pointRadius:2,yAxisID:'y1'}]},options:{scales:{y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+}
+function p5(){
+ const d=days(),mm={},pk={};d.forEach(r=>{const m=r.date.slice(0,7);(mm[m]=mm[m]||[]).push(r)});
+ D.pw.forEach(r=>{const m=r.date.slice(0,7);const v=num(r.battery_discharge_mw);if(v!=null)pk[m]=Math.max(pk[m]||0,v)});const ms=Object.keys(mm);
+ mk('c_sat',{type:'line',data:{labels:ms,datasets:[{label:'2h spread',data:ms.map(m=>avg(mm[m].map(r=>num(r.spread_2h)))),borderColor:COL.g,borderWidth:2,yAxisID:'y'},{label:'4h spread',data:ms.map(m=>avg(mm[m].map(r=>num(r.spread_4h)))),borderColor:COL.a,borderWidth:2,yAxisID:'y'},{label:'Peak battery MW (fleet proxy)',data:ms.map(m=>pk[m]??null),type:'bar',backgroundColor:'#0f2a4766',yAxisID:'y1'}]},options:{scales:{y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+}
+const tag=(t,u)=>`<a href="${u}" target="_blank" style="text-decoration:none"><span class="tag ${t}">${t}</span></a>`;
+function buildStatic(){
+ $('t_sat').innerHTML=CTX.saturation.map(r=>`<tr><td>${r.k}</td><td><b>${r.v}</b></td><td>${tag(r.tag,r.url)}</td></tr>`).join('');
+ $('t_pol').innerHTML=CTX.policy_log.map(r=>`<tr><td style="white-space:nowrap">${r.date}</td><td>${r.event}</td><td>${tag(r.tag,r.url)}</td></tr>`).join('');
+ $('t_cfd').innerHTML=CTX.cfd_rules.map(t=>`<tr><td>${t}</td></tr>`).join('')+`<tr><td>${tag('F',CTX.methodology_url)} RAAEY methodology (Greek)</td></tr>`;
+ const s=ST;
+ $('t_st').innerHTML=[['Day-ahead prices to',s.price_last_ts_local],['Generation feed to',s.power_last_ts_local],['First day',s.first_day],['Last full day',s.last_full_day],['Days of data',s.days],['Price rows',s.price_rows],['Built (UTC)',s.generated_utc]].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+ const src=[['Day-ahead price and generation, 15-min/hourly','Energy-Charts API (Fraunhofer ISE), Greek bidding zone','https://api.energy-charts.info/'],['Official day-ahead results (cross-check)','HEnEx','https://www.enexgroup.gr/markets-publications-el-day-ahead-market'],['Curtailment and balancing reports (not yet loaded)','IPTO / ADMIE','https://www.admie.gr/en/market/market-statistics/detail-data'],['CfD methodology','RAAEY','CTXM']];
+ $('t_src').innerHTML=src.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><a href="${r[2]==='CTXM'?CTX.methodology_url:r[2]}" target="_blank">link</a></td></tr>`).join('');
+}
+function p6(){
+ const ref=CTX.asset.ref_revenue_eur_mw_yr;const a=D.ann||0;
+ kpi('k6',[[fm(ref,0),'Reference revenue, EUR/MW/yr','Energy Bank I bid, 10-year CfD',COL.red],[fm(a,0),'Backcast run rate, EUR/MW/yr','arbitrage only, '+$('brte').value+'% RTE',COL.g],[fm(a/ref,2)+'x','Backcast vs reference','not a settlement figure',COL.a],[fm(ref*CTX.asset.mw/1e6,2),'Reference revenue, EUR M/yr for 50 MW','',COL.navy]]);
+ const lab=['Auction 1 avg bid','Energy Bank I reference','Backcast 1 MW / 2 h','DAPEEP study 2h','DAPEEP study 4h'];
+ const val=[49748,ref,Math.round(a),157000,101000];
+ mk('c_ref',{type:'bar',data:{labels:lab,datasets:[{label:'EUR/MW/yr',data:val,backgroundColor:[COL.gry,COL.red,COL.g,COL.a,COL.a]}]},options:{plugins:{legend:{display:false}}}});
+}
+init().catch(e=>{document.body.insertAdjacentHTML('afterbegin','<pre style="color:red">'+e+'</pre>')});
+</script></body></html>
