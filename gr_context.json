@@ -1,0 +1,36 @@
+{
+ "asset": {"name":"Elsewedy Energy Bank I, Oinofyta (Viotia)","mw":50,"mwh":100,"hours":2,"energized":"2026-09-01",
+   "ref_revenue_eur_mw_yr":60887,"ref_revenue_note":"Bid price under project company Energy Bank I I.K.E (RAAEY auction 1 list, per research brief v5)","cfd_years":10,
+   "grant_eur_m":10,"capex_eur_m":41.9},
+ "benchmarks":[
+  {"label":"DAPEEP study: 2h, full-year 2026 theoretical","eur_mw_yr":157000,"tag":"E","url":"https://aea-al.org/dapeep-study-signals-strong-revenue-prospects-for-greeces-first-standalone-battery-projects/"},
+  {"label":"DAPEEP study: 4h","eur_mw_yr":101000,"tag":"E","url":"https://aea-al.org/dapeep-study-signals-strong-revenue-prospects-for-greeces-first-standalone-battery-projects/"},
+  {"label":"Auction 1 weighted average bid","eur_mw_yr":49748,"tag":"F","url":"https://www.raaey.gr/energeia/genika-nea/69868/"}
+ ],
+ "saturation":[
+  {"k":"Operating batteries, end June 2026","v":"210 MW","tag":"F","url":"https://thegreentank.gr/en/2026/07/17/nm-batteries-energypress-en/"},
+  {"k":"Grid-priority scheme (unsubsidized standalone)","v":"4,700 MW cap","tag":"F","url":"https://www.euro2day.gr/en/article/2378094/green-light-for-4700-mw-of-energy-storage-projects"},
+  {"k":"Applications received","v":"831 / 12,319 MW","tag":"F","url":"https://www.euro2day.gr/en/article/2378094/green-light-for-4700-mw-of-energy-storage-projects"},
+  {"k":"Ranking tables, 13 Nov 2026","v":"7,771 MW","tag":"F","url":"https://www.euro2day.gr/en/article/2378094/green-light-for-4700-mw-of-energy-storage-projects"},
+  {"k":"2030 installed forecasts","v":"4.3 to 8.6 GW","tag":"E","url":"https://www.solarplaza.com/resource/13583/post-show-report-greeces-battery-storage-market-ready-to-build-waiting-to-connect-2026/"},
+  {"k":"Ownership cap per group","v":"500 MW","tag":"F","url":"https://www.solarplaza.com/resource/13583/post-show-report-greeces-battery-storage-market-ready-to-build-waiting-to-connect-2026/"},
+  {"k":"Bulgaria operating (comparator)","v":"5.4 GW","tag":"F","url":"https://www.solarplaza.com/resource/13674/article-bulgarias-battery-revenues-strong-today-but-for-how-long-2026/"},
+  {"k":"GB revenue fall, crisis to 2023","v":"150-200k to 40-70k GBP/MW","tag":"F","url":"https://www.solarplaza.com/resource/13583/post-show-report-greeces-battery-storage-market-ready-to-build-waiting-to-connect-2026/"}
+ ],
+ "policy_log":[
+  {"date":"2025-10-01","event":"15-minute day-ahead and intraday products start","tag":"F","url":"https://mcp.barrel.center/mercati/en/markets/greece.html"},
+  {"date":"2026-06-10","event":"HEDNO sets operating limits for distribution-connected standalone batteries (no injection around midday)","tag":"F","url":"https://balkangreenenergynews.com/greek-distribution-operator-hedno-sets-operational-restrictions-for-standalone-batteries/"},
+  {"date":"2026-09-01","event":"Elsewedy Energy Bank I energized, 50 MW / 100 MWh","tag":"F","url":"https://bessnews.com/utility/2026/09/09/elsewedy-electric-50-mw-100-mwh-bess-greece"},
+  {"date":"2026-10-19","event":"EUR 200M battery support programme announced (four rounds of about EUR 50M)","tag":"F","url":"https://electricity.trade/greece-unveils-e200-million-battery-storage-scheme-as-project-pipeline-grows/"},
+  {"date":"2026-11-13","event":"Ranking tables for the 4.7 GW grid-priority scheme published (7,771 MW ranked); final offers pending","tag":"F","url":"https://www.euro2day.gr/en/article/2378094/green-light-for-4700-mw-of-energy-storage-projects"},
+  {"date":"2026-11-30","event":"RAAEY decision on 2027 aid estimate due (not yet seen published)","tag":"E","url":"https://www.raaey.gr/"}
+ ],
+ "cfd_rules":[
+  "Aid = plant reference revenue minus the average net market revenue per MW of its group (RAAEY methodology E-65/2025).",
+  "Set ex ante from an estimate, trued up ex post on the group's actual figures.",
+  "Battery sits in Group 1: 2 MWh/MW plants, auction A and B, plus comparable merchant plants (1.5 to 2.5 MWh/MW).",
+  "The plant's own revenue does not change its aid. Beating the group average is the only upside.",
+  "Technical checks every two years. A failed check or missing report can cost up to 25% of reference revenue."
+ ],
+ "methodology_url":"https://www.raaey.gr/energeia/wp-content/uploads/2026/02/%CE%9C%CE%95%CE%98%CE%9F%CE%94%CE%9F%CE%9B%CE%9F%CE%93%CE%99%CE%91-%CE%95%CE%A4%CE%97%CE%A3%CE%99%CE%91%CE%A3-%CE%95%CE%9D%CE%99%CE%A3%CE%A7%CE%A5%CE%A3%CE%97%CE%A3-%CE%A3%CE%91%CE%97%CE%95_%CE%A6%CE%95%CE%9A.pdf"
+}
