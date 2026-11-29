@@ -1,0 +1,71 @@
+name: GR Energy Daily Auto-Update
+
+# One consolidated workflow (same pattern as the Bosnia repo): fetch jobs run side by side,
+# then one job derives the dashboard tables and commits the CSVs.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: gr-all
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python fetch_prices.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prices
+          path: data/gr_dayahead_prices.csv
+
+  power:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python fetch_power.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: power
+          path: data/gr_power_hourly.csv
+
+  derive_and_commit:
+    needs: [prices, power]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: prices
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          name: power
+          path: data
+      - run: python -m unittest discover -s . -p "test_*.py"
+      - run: python derive.py
+      - name: Vendor Chart.js once
+        run: |
+          mkdir -p vendor
+          if [ ! -s vendor/chart.umd.min.js ]; then curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js -o vendor/chart.umd.min.js; fi
+      - name: Commit data
+        run: |
+          git config user.name "gr-energy-bot"
+          git config user.email "gr-energy-bot@users.noreply.github.com"
+          git add data vendor
+          if git diff --cached --quiet; then echo "No data changes"; else git commit -m "Auto-update Greece data $(date -u +%Y-%m-%dT%H:%MZ)"; git pull --rebase origin main; git push; fi
