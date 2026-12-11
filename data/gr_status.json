@@ -1,9 +1,9 @@
 {
- "generated_utc": "2026-12-10T11:09:27Z",
- "price_last_ts_local": "2026-12-11 00:45",
- "power_last_ts_local": "2026-12-10 10:00",
+ "generated_utc": "2026-12-11T04:37:41Z",
+ "price_last_ts_local": "2026-12-12 00:45",
+ "power_last_ts_local": "2026-12-11 03:00",
  "first_day": "2025-09-01",
- "last_full_day": "2026-12-10",
- "days": 465,
- "price_rows": 42485
+ "last_full_day": "2026-12-11",
+ "days": 466,
+ "price_rows": 42581
 }
