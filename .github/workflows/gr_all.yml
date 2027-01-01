@@ -3,8 +3,6 @@ name: GR Energy Daily Auto-Update
 # One consolidated workflow (same pattern as the Bosnia repo): fetch jobs run side by side,
 # then one job derives the dashboard tables and commits the CSVs.
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 concurrency:
